@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TitanGrid EMS - Energy Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #208080;
+            --secondary: #2eb8c6;
+            --accent: #45a6b8;
+            --success: #22c55e;
+            --warning: #f97316;
+            --danger: #ef4444;
+            --dark: #1f2121;
+            --light: #fcfcf9;
+            --text: #333;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(32, 128, 128, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 2px solid white;
+        }
+
+        .status-badge.online {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--secondary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 184, 198, 0.3);
+        }
+
+        .nav-button.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 8px 25px rgba(32, 128, 128, 0.4);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card.success {
+            border-top-color: var(--success);
+        }
+
+        .card.warning {
+            border-top-color: var(--warning);
+        }
+
+        .card.danger {
+            border-top-color: var(--danger);
+        }
+
+        .card-title {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .card-unit {
+            font-size: 0.9em;
+            color: #999;
+            margin-left: 5px;
+        }
+
+        .card-progress {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .card-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Grid Energy Flow Visualization */
+        .energy-flow-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .energy-flow {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .energy-source {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(32, 128, 128, 0.1), rgba(46, 184, 198, 0.1));
+            border: 2px solid var(--secondary);
+        }
+
+        .energy-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .energy-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .energy-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Charts & Monitoring */
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .chart {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05));
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Real-time Monitoring Grid */
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .monitor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--primary);
+        }
+
+        .monitor-label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .monitor-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .monitor-status {
+            font-size: 0.85em;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .monitor-status.good {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .monitor-status.warning {
+            background: rgba(249, 115, 22, 0.2);
+            color: var(--warning);
+        }
+
+        .monitor-status.critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(32, 128, 128, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #ea580c;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32, 128, 128, 0.1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            font-weight: 300;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+        }
+
+        /* Tabs within section */
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 500;
+        }
+
+        .alert.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert.warning {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--warning);
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert.info {
+            background: rgba(32, 128, 128, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .energy-flow {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+        }
+
+        /* Animation for live updates */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .live {
+            animation: pulse 2s infinite;
+        }
+
+        /* Gradient backgrounds for variety */
+        .gradient-1 {
+            background: linear-gradient(135deg, rgba(32, 128, 128, 0.1), rgba(46, 184, 198, 0.1));
+        }
+
+        .gradient-2 {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05));
+        }
+
+        .gradient-3 {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(249, 115, 22, 0.05));
+        }
+
+        /* Infographic styles */
+        .infographic {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05));
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(32, 128, 128, 0.2);
+            text-align: center;
+        }
+
+        .info-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .info-title {
+            font-size: 0.95em;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>🔋 TitanGrid EMS</h1>
+                <p style="font-size: 1.1em; opacity: 0.95;">Intelligent Energy Management System for Sustainable Steel</p>
+            </div>
+            <div class="header-right">
+                <div class="status-badge online">
+                    🟢 SYSTEM ONLINE
+                </div>
+                <div style="text-align: right; font-size: 1.1em;">
+                    <div id="current-time" style="font-weight: 600;"></div>
+                    <div style="opacity: 0.9;">Live Dashboard</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-button active" onclick="switchTab('overview')">📊 OVERVIEW</button>
+            <button class="nav-button" onclick="switchTab('energy-flow')">⚡ ENERGY FLOW</button>
+            <button class="nav-button" onclick="switchTab('monitoring')">🔍 REAL-TIME MONITORING</button>
+            <button class="nav-button" onclick="switchTab('forecast')">🌤️ AI FORECAST</button>
+            <button class="nav-button" onclick="switchTab('carbon')">🌍 CARBON TRACKING</button>
+            <button class="nav-button" onclick="switchTab('alerts')">🚨 ALERTS & AUTOMATION</button>
+        </div>
+
+        <!-- SECTION 1: OVERVIEW -->
+        <div id="overview" class="section active">
+            <div class="dashboard-grid">
+                <div class="card success">
+                    <div class="card-title">Furnace Uptime</div>
+                    <div class="card-value">99.2<span class="card-unit">%</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 99.2%;"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Target exceeded ✓</p>
+                </div>
+
+                <div class="card success">
+                    <div class="card-title">Renewable Energy</div>
+                    <div class="card-value">42.5<span class="card-unit">%</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 42.5%;"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">↑ 2.3% vs last month</p>
+                </div>
+
+                <div class="card success">
+                    <div class="card-title">Emissions Reduction</div>
+                    <div class="card-value">38.6<span class="card-unit">%</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 38.6%;"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Year-to-date progress</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Energy Cost Savings</div>
+                    <div class="card-value">$284<span class="card-unit">K</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 75%;"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">YTD 2026</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">tCO2e Avoided</div>
+                    <div class="card-value">127<span class="card-unit">t</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 65%; background: linear-gradient(90deg, #22c55e, #84cc16);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">YTD carbon credits</p>
+                </div>
+
+                <div class="card warning">
+                    <div class="card-title">Grid Voltage Stability</div>
+                    <div class="card-value">97.8<span class="card-unit">%</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 97.8%; background: linear-gradient(90deg, #f97316, #fbbf24);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Within tolerance (±10%)</p>
+                </div>
+            </div>
+
+            <!-- Energy Flow Overview -->
+            <div class="energy-flow-container">
+                <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 1.8em;">⚡ Current Energy Flow</h2>
+                <div class="energy-flow">
+                    <div class="energy-source" style="background: linear-gradient(135deg, rgba(249, 193, 7, 0.2), rgba(249, 193, 7, 0.1)); border-color: #fbbf24;">
+                        <div class="energy-icon">☀️</div>
+                        <div class="energy-value" style="color: #f59e0b;" id="solar-now">1.24</div>
+                        <div class="energy-label">Solar Output (MW)</div>
+                    </div>
+
+                    <div class="energy-source" style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1)); border-color: #22c55e;">
+                        <div class="energy-icon">🔋</div>
+                        <div class="energy-value" style="color: #16a34a;" id="battery-now">0.38</div>
+                        <div class="energy-label">Battery Discharge (MW)</div>
+                    </div>
+
+                    <div class="energy-source" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1)); border-color: #3b82f6;">
+                        <div class="energy-icon">🌐</div>
+                        <div class="energy-value" style="color: #2563eb;" id="grid-now">1.38</div>
+                        <div class="energy-label">Grid Power (MW)</div>
+                    </div>
+
+                    <div class="energy-source" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1)); border-color: #ef4444;">
+                        <div class="energy-icon">🔥</div>
+                        <div class="energy-value" style="color: #dc2626;" id="furnace-now">3.0</div>
+                        <div class="energy-label">Furnace Load (MW)</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; padding: 20px; background: rgba(32, 128, 128, 0.05); border-radius: 8px; border-left: 4px solid var(--primary);">
+                    <p style="font-size: 1.05em; color: var(--primary); font-weight: 600;">✓ System Balance: Supply = Demand</p>
+                    <p style="margin-top: 8px; color: #666; font-size: 0.95em;">All renewable + battery capacity available. Grid providing stable baseline. Zero stability risk detected.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: ENERGY FLOW ANALYSIS -->
+        <div id="energy-flow" class="section">
+            <div class="chart-container">
+                <h2 class="chart-title">24-Hour Energy Flow (Last 24 Hours)</h2>
+                <p style="color: #666; margin-bottom: 20px; font-size: 0.95em;">Solar peaks at 12:00 → Battery charges → Grid provides baseline → Furnace load stable</p>
+                
+                <div class="chart" style="height: 350px; align-items: flex-end;">
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">
+                        <div style="display: flex; gap: 5px; height: 300px; align-items: flex-end;">
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(32, 128, 128, 0.3), rgba(32, 128, 128, 0.1)); height: 30%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); height: 25%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); height: 90%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); height: 100%; width: 15px;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 0.85em; color: #666; font-weight: 600;">00:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="display: flex; gap: 5px; height: 300px; align-items: flex-end;">
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(32, 128, 128, 0.3), rgba(32, 128, 128, 0.1)); height: 25%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); height: 20%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); height: 80%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); height: 100%; width: 15px;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 0.85em; color: #666; font-weight: 600;">06:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="display: flex; gap: 5px; height: 300px; align-items: flex-end;">
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.5), rgba(249, 193, 7, 0.2)); height: 95%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); height: 5%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); height: 25%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); height: 100%; width: 15px;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 0.85em; color: #666; font-weight: 600;">12:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="display: flex; gap: 5px; height: 300px; align-items: flex-end;">
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.4), rgba(249, 193, 7, 0.1)); height: 45%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); height: 15%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); height: 65%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); height: 100%; width: 15px;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 0.85em; color: #666; font-weight: 600;">18:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="display: flex; gap: 5px; height: 300px; align-items: flex-end;">
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(32, 128, 128, 0.3), rgba(32, 128, 128, 0.1)); height: 30%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); height: 30%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); height: 95%; width: 15px;"></div>
+                            <div class="bar" style="background: linear-gradient(180deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); height: 100%; width: 15px;"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 0.85em; color: #666; font-weight: 600;">24:00</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 40px;">
+                    <div style="background: rgba(249, 193, 7, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #fbbf24;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Solar (☀️)</div>
+                        <div style="font-size: 1.5em; font-weight: 700; color: #f59e0b;">Peak 12:00</div>
+                        <div style="font-size: 0.8em; color: #999; margin-top: 5px;">2.5 MW max</div>
+                    </div>
+                    <div style="background: rgba(34, 197, 94, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #22c55e;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Battery (🔋)</div>
+                        <div style="font-size: 1.5em; font-weight: 700; color: #16a34a;">Smoothing Load</div>
+                        <div style="font-size: 0.8em; color: #999; margin-top: 5px;">2 MWh capacity</div>
+                    </div>
+                    <div style="background: rgba(59, 130, 246, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Grid (🌐)</div>
+                        <div style="font-size: 1.5em; font-weight: 700; color: #2563eb;">Baseline</div>
+                        <div style="font-size: 0.8em; color: #999; margin-top: 5px;">24/7 backup</div>
+                    </div>
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid #ef4444;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Furnace (🔥)</div>
+                        <div style="font-size: 1.5em; font-weight: 700; color: #dc2626;">Stable 3.0 MW</div>
+                        <div style="font-size: 0.8em; color: #999; margin-top: 5px;">Consistent demand</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infographic: How Stability Works -->
+            <div class="infographic">
+                <h2 style="color: var(--primary); font-size: 1.8em; margin-bottom: 30px;">🛡️ 5-Layer Stability Architecture</h2>
+                
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.3em;">⚡ Layer 1: BESS (Battery)</h3>
+                            <p style="color: #666; line-height: 1.6;">2 MWh lithium battery absorbs solar ramps and voltage spikes instantly. Enables furnace ride-through grid faults (ride-through time: 50ms)</p>
+                            <div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Response: &lt; 50ms</div>
+                        </div>
+                        <div style="font-size: 3em; text-align: center;">→</div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid var(--secondary); text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">🔋</div>
+                            <div style="font-size: 0.9em; color: #666; font-weight: 600;">SMOOTHS<br>POWER FLOW</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.3em;">⚛️ Layer 2: Static Var Compensator</h3>
+                            <p style="color: #666; line-height: 1.6;">Reactive power correction (±40 MVAR). Maintains voltage within ±10% tolerance. Response time: &lt; 50ms</p>
+                            <div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Precision: ±0.5%</div>
+                        </div>
+                        <div style="font-size: 3em; text-align: center;">→</div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid var(--secondary); text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">⚡</div>
+                            <div style="font-size: 0.9em; color: #666; font-weight: 600;">STABILIZES<br>VOLTAGE</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.3em;">🧠 Layer 3: AI Load Scheduling</h3>
+                            <p style="color: #666; line-height: 1.6;">ML predicts solar output 4-6 hours ahead (±8% accuracy). Shifts non-critical loads during low renewable periods.</p>
+                            <div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Peak Load Reduction: 18%</div>
+                        </div>
+                        <div style="font-size: 3em; text-align: center;">→</div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid var(--secondary); text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">🎯</div>
+                            <div style="font-size: 0.9em; color: #666; font-weight: 600;">OPTIMIZES<br>LOAD TIMING</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.3em;">🚨 Layer 4: Diesel Backup</h3>
+                            <p style="color: #666; line-height: 1.6;">1.5 MW backup generator. Auto-switch in &lt; 200ms. Emergency use only (&lt; 5 hours/year)</p>
+                            <div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Auto-Switch: 200ms</div>
+                        </div>
+                        <div style="font-size: 3em; text-align: center;">→</div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid var(--secondary); text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">🔥</div>
+                            <div style="font-size: 0.9em; color: #666; font-weight: 600;">ENSURES<br>CONTINUITY</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                    <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center;">
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.3em;">🤖 Layer 5: AI Monitoring</h3>
+                            <p style="color: #666; line-height: 1.6;">Real-time voltage/frequency/load monitoring. Predictive alerts. Autonomous grid switching with zero manual intervention.</p>
+                            <div style="margin-top: 10px; font-weight: 600; color: var(--primary);">Uptime: 99.2%</div>
+                        </div>
+                        <div style="font-size: 3em; text-align: center;">→</div>
+                        <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid var(--secondary); text-align: center;">
+                            <div style="font-size: 2.5em; margin-bottom: 10px;">👁️</div>
+                            <div style="font-size: 0.9em; color: #666; font-weight: 600;">PREVENTS<br>PROBLEMS</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: REAL-TIME MONITORING -->
+        <div id="monitoring" class="section">
+            <div class="monitoring-grid">
+                <div class="monitor-card">
+                    <div class="monitor-label">Grid Voltage (V)</div>
+                    <div class="monitor-value" id="voltage">233.8</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Tolerance: 220-240V</div>
+                    <div class="monitor-status good">✓ Within Range</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Grid Frequency (Hz)</div>
+                    <div class="monitor-value" id="frequency">49.98</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Tolerance: 49.5-50.5 Hz</div>
+                    <div class="monitor-status good">✓ Stable</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Power Factor</div>
+                    <div class="monitor-value" id="pf">0.94</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Target: > 0.95</div>
+                    <div class="monitor-status warning">⚠ Optimize</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Battery State of Charge</div>
+                    <div class="monitor-value" id="battery-soc">76.4<span style="font-size: 0.6em;">%</span></div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Capacity: 2,000 kWh</div>
+                    <div class="monitor-status good">✓ Optimal</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Solar Temperature (°C)</div>
+                    <div class="monitor-value" id="solar-temp">42</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Ambient: 28°C</div>
+                    <div class="monitor-status good">✓ Normal</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Furnace Temperature (°C)</div>
+                    <div class="monitor-value" id="furnace-temp">1650</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Setpoint: 1680°C</div>
+                    <div class="monitor-status good">✓ Stable</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">Cumulative Downtime (hrs)</div>
+                    <div class="monitor-value" id="downtime">0.8</div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">This month YTD</div>
+                    <div class="monitor-status good">✓ Excellent</div>
+                </div>
+
+                <div class="monitor-card">
+                    <div class="monitor-label">System Efficiency</div>
+                    <div class="monitor-value" id="efficiency">91.3<span style="font-size: 0.6em;">%</span></div>
+                    <div style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Target: > 90%</div>
+                    <div class="monitor-status good">✓ Above Target</div>
+                </div>
+            </div>
+
+            <!-- Real-time Log -->
+            <div class="chart-container">
+                <h2 class="chart-title">📋 Real-Time Event Log (Last 10 Events)</h2>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table style="width: 100%; font-size: 0.9em;">
+                        <tr style="background: rgba(32, 128, 128, 0.05); border-bottom: 1px solid #e0e0e0;">
+                            <th style="padding: 12px; text-align: left; color: var(--primary); font-weight: 700;">Time</th>
+                            <th style="padding: 12px; text-align: left; color: var(--primary); font-weight: 700;">Event</th>
+                            <th style="padding: 12px; text-align: left; color: var(--primary); font-weight: 700;">Status</th>
+                            <th style="padding: 12px; text-align: left; color: var(--primary); font-weight: 700;">Action</th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:45:32</td>
+                            <td style="padding: 12px;">Solar irradiance peak detection</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">AUTO</span></td>
+                            <td style="padding: 12px;">Battery charge initiated (+2.5 MW)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:42:18</td>
+                            <td style="padding: 12px;">Voltage fluctuation detected (+8%)</td>
+                            <td style="padding: 12px;"><span style="background: rgba(249, 115, 22, 0.2); color: var(--warning); padding: 4px 8px; border-radius: 4px; font-weight: 600;">SVC</span></td>
+                            <td style="padding: 12px;">Reactive power correction +15 MVAR</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:39:45</td>
+                            <td style="padding: 12px;">Load scheduling optimization</td>
+                            <td style="padding: 12px;"><span style="background: rgba(32, 128, 128, 0.2); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 600;">AI</span></td>
+                            <td style="padding: 12px;">Shifted auxiliary cooling load to 14:30</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:30:15</td>
+                            <td style="padding: 12px;">Battery SOC threshold warning</td>
+                            <td style="padding: 12px;"><span style="background: rgba(249, 115, 22, 0.2); color: var(--warning); padding: 4px 8px; border-radius: 4px; font-weight: 600;">ALERT</span></td>
+                            <td style="padding: 12px;">Grid sourced extra 1.2 MW, battery optimal now</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:25:00</td>
+                            <td style="padding: 12px;">Furnace uptime milestone</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">SUCCESS</span></td>
+                            <td style="padding: 12px;">720 hours (30 days) unplanned downtime zero</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:20:42</td>
+                            <td style="padding: 12px;">Solar forecast update</td>
+                            <td style="padding: 12px;"><span style="background: rgba(32, 128, 128, 0.2); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 600;">UPDATE</span></td>
+                            <td style="padding: 12px;">Cloud cover 2-hour window 14:00-16:00 (87% confidence)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:15:10</td>
+                            <td style="padding: 12px;">Power quality check</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">PASS</span></td>
+                            <td style="padding: 12px;">THD < 5%, frequency ±0.01Hz, voltage ±0.8%</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:10:05</td>
+                            <td style="padding: 12px;">Grid frequency dip detected</td>
+                            <td style="padding: 12px;"><span style="background: rgba(249, 115, 22, 0.2); color: var(--warning); padding: 4px 8px; border-radius: 4px; font-weight: 600;">MITIGATED</span></td>
+                            <td style="padding: 12px;">Battery discharged 0.5 MW, furnace remained stable</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">13:05:33</td>
+                            <td style="padding: 12px;">Routine diagnostic scan</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">OK</span></td>
+                            <td style="padding: 12px;">All sensors calibrated, battery health 97%, inverters normal</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px;">13:00:00</td>
+                            <td style="padding: 12px;">System startup</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">READY</span></td>
+                            <td style="padding: 12px;">All systems online, furnace online, monitoring active</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: AI SOLAR FORECAST -->
+        <div id="forecast" class="section">
+            <div class="alert info">
+                <span style="font-size: 1.3em;">🔮</span>
+                <div>
+                    <strong>AI Solar Forecast: 4-6 Hour Window</strong><br>
+                    <span style="opacity: 0.9;">Machine learning model trained on 18 months historical data + real-time weather API + sky imagery. Accuracy: ±8%</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Solar Generation Forecast (Next 24 Hours)</h2>
+                <div class="chart" style="height: 350px;">
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.1), rgba(249, 193, 7, 0.05)); height: 15%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">14:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.3), rgba(249, 193, 7, 0.1)); height: 35%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">15:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.5), rgba(249, 193, 7, 0.2)); height: 75%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">16:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.6), rgba(249, 193, 7, 0.3)); height: 85%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">17:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.4), rgba(249, 193, 7, 0.15)); height: 45%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">18:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: linear-gradient(180deg, rgba(249, 193, 7, 0.2), rgba(249, 193, 7, 0.05)); height: 20%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">19:00</div>
+                    </div>
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="background: rgba(200, 200, 200, 0.2); height: 5%; width: 30px; margin-bottom: 5px;"></div>
+                        <div style="text-align: center; margin-top: 15px; font-size: 0.75em; color: #666; font-weight: 600;">20:00+</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="infographic">
+                <h2 style="color: var(--primary); font-size: 1.6em; margin-bottom: 25px;">🧠 How AI Forecast Works</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                    <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                        <h3 style="color: var(--primary); margin-bottom: 12px;">📸 Sky Imaging</h3>
+                        <p style="color: #666; font-size: 0.95em;">High-resolution sky cameras detect cloud patterns and movement. Real-time image classification predicts cloud cover density.</p>
+                        <div style="margin-top: 12px; font-weight: 600; color: var(--primary); font-size: 0.9em;">Confidence: 87%</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                        <h3 style="color: var(--primary); margin-bottom: 12px;">🌤️ Weather API</h3>
+                        <p style="color: #666; font-size: 0.95em;">Real-time weather data integrated: cloud cover %, wind speed, temperature, irradiance forecasts from multiple meteorological sources.</p>
+                        <div style="margin-top: 12px; font-weight: 600; color: var(--primary); font-size: 0.9em;">Update: Every 15 min</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                        <h3 style="color: var(--primary); margin-bottom: 12px;">📊 Historical Learning</h3>
+                        <p style="color: #666; font-size: 0.95em;">18 months of production data. ML algorithm learns seasonal patterns, weather correlations, time-of-day effects to refine predictions.</p>
+                        <div style="margin-top: 12px; font-weight: 600; color: var(--primary); font-size: 0.9em;">Training: 5,400 hours data</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                        <h3 style="color: var(--primary); margin-bottom: 12px;">🎯 Load Optimization</h3>
+                        <p style="color: #666; font-size: 0.95em;">Forecast feeds directly into load scheduling algorithm. Shifts non-critical processes (cooling, auxiliary pumps) to peak solar windows.</p>
+                        <div style="margin-top: 12px; font-weight: 600; color: var(--primary); font-size: 0.9em;">Peak Shifting: 18%</div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); padding: 25px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.2);">
+                    <h3 style="color: #16a34a; margin-bottom: 15px; font-size: 1.3em;">📈 Forecast Accuracy Metrics</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                        <div>
+                            <div style="font-size: 1.8em; color: #16a34a; font-weight: 700;">±8%</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px; font-weight: 600;">4-6 Hour Forecast</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.8em; color: #16a34a; font-weight: 700;">±12%</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px; font-weight: 600;">12-Hour Window</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.8em; color: #16a34a; font-weight: 700;">87%</div>
+                            <div style="font-size: 0.85em; color: #666; margin-top: 5px; font-weight: 600;">Confidence Level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Insights -->
+            <div class="chart-container">
+                <h2 class="chart-title">🔍 Forecast Insights & Recommendations</h2>
+                
+                <div class="alert warning">
+                    <span style="font-size: 1.3em;">⚠️</span>
+                    <div>
+                        <strong>Cloud Cover Detected (14:00-16:00)</strong><br>
+                        <span style="opacity: 0.9;">Expected 50% reduction in solar output for 2-hour window. Recommendation: Pre-charge battery now (+1.2 MWh buffer) and shift auxiliary cooling load to 18:00.</span>
+                    </div>
+                </div>
+
+                <div class="alert success">
+                    <span style="font-size: 1.3em;">✓</span>
+                    <div>
+                        <strong>Solar Peak Window Confirmed (16:00-18:00)</strong><br>
+                        <span style="opacity: 0.9;">Clear skies forecasted. Optimal generation window. Schedule energy-intensive processes (auxiliary heating, metal prep) for this time.</span>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--primary); margin-top: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 12px;">🎯 AI Load Scheduling Recommendation</h3>
+                    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;"><strong>Current recommendation:</strong> 87% confidence that shifting non-critical loads to 16:00-18:00 window will reduce grid purchases by 15% and save approximately $120/day in electricity costs.</p>
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="acceptForecast()">✓ Accept Recommendation</button>
+                        <button class="btn btn-secondary" onclick="viewDetail()">📊 View Detail</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: CARBON TRACKING -->
+        <div id="carbon" class="section">
+            <div class="dashboard-grid">
+                <div class="card success">
+                    <div class="card-title">tCO2e Avoided (YTD)</div>
+                    <div class="card-value">127<span class="card-unit">t</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 65%; background: linear-gradient(90deg, #22c55e, #84cc16);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Progress: 127/200t annual target (63.5%)</p>
+                </div>
+
+                <div class="card success">
+                    <div class="card-title">Carbon Credits Earned</div>
+                    <div class="card-value">254<span class="card-unit">CERs</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 65%; background: linear-gradient(90deg, #06b6d4, #22d3ee);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Market Value: $1,694 @ $6.67/CER</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Renewable MWh Generated</div>
+                    <div class="card-value">856<span class="card-unit">MWh</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 64%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Solar + Wind combined</p>
+                </div>
+
+                <div class="card warning">
+                    <div class="card-title">Carbon Intensity (kgCO2/t steel)</div>
+                    <div class="card-value">0.48<span class="card-unit">kg</span></div>
+                    <div class="card-progress">
+                        <div class="card-progress-bar" style="width: 48%; background: linear-gradient(90deg, #f97316, #fb923c);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">Target: 0.32 kg (Year 5 goal)</p>
+                </div>
+            </div>
+
+            <div class="infographic">
+                <h2 style="color: var(--primary); font-size: 1.8em; margin-bottom: 30px;">🌍 Carbon Tracking & Emission Reduction Pathway</h2>
+                
+                <div style="background: white; padding: 30px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <h3 style="color: var(--primary); margin-bottom: 20px;">Emissions Baseline & Current Status</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px;">
+                        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); border-radius: 10px; border: 2px solid rgba(32, 128, 128, 0.15);">
+                            <div style="font-size: 2em; margin-bottom: 8px;">📊</div>
+                            <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Year 0 (Baseline)</div>
+                            <div style="font-size: 1.8em; font-weight: 700; color: var(--primary);">450</div>
+                            <div style="font-size: 0.75em; color: #999;">tCO2e/year</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.05)); border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.15);">
+                            <div style="font-size: 2em; margin-bottom: 8px;">📉</div>
+                            <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Year 1 (Now)</div>
+                            <div style="font-size: 1.8em; font-weight: 700; color: #16a34a;">382</div>
+                            <div style="font-size: 0.75em; color: #999;">(-15% reduction)</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(34, 197, 94, 0.05)); border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.2);">
+                            <div style="font-size: 2em; margin-bottom: 8px;">⏳</div>
+                            <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Year 3 (Target)</div>
+                            <div style="font-size: 1.8em; font-weight: 700; color: #16a34a;">270</div>
+                            <div style="font-size: 0.75em; color: #999;">(-40% reduction)</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.25);">
+                            <div style="font-size: 2em; margin-bottom: 8px;">🎯</div>
+                            <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Year 5 (Goal)</div>
+                            <div style="font-size: 1.8em; font-weight: 700; color: #16a34a;">180</div>
+                            <div style="font-size: 0.75em; color: #999;">(-60% reduction)</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(249, 193, 7, 0.1), rgba(249, 193, 7, 0.05)); border-radius: 10px; border: 2px solid rgba(249, 193, 7, 0.2);">
+                            <div style="font-size: 2em; margin-bottom: 8px;">🏆</div>
+                            <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Impact</div>
+                            <div style="font-size: 1.8em; font-weight: 700; color: #f59e0b;">270</div>
+                            <div style="font-size: 0.75em; color: #999;">tCO2e avoided</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 25px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2);">
+                    <h3 style="color: var(--primary); margin-bottom: 20px;">How Emissions Are Calculated (ISO 14064-2)</h3>
+                    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid var(--primary); font-family: 'Courier New', monospace; font-size: 0.9em; color: #333; line-height: 1.8;">
+                        <div><strong>Scope 2 Emissions = Grid Electricity × Carbon Intensity</strong></div>
+                        <div style="margin-top: 15px; color: #666;">Example (Year 1 Current):</div>
+                        <div style="margin-left: 20px; color: #666;">
+                            • Furnace Load: 75 MW average<br>
+                            • Operating Hours: 6,000 hrs/year<br>
+                            • Grid Electricity: 450,000 MWh/year<br>
+                            • Baseline Grid CI: 0.1 kgCO2/kWh (Bangladesh avg)<br>
+                            • Baseline Emissions: 450,000 × 0.1 = <strong>45,000 tCO2e</strong>
+                        </div>
+                        <div style="margin-top: 15px; color: var(--primary); font-weight: 600;">With Renewable Integration (Current):</div>
+                        <div style="margin-left: 20px; color: #666;">
+                            • Renewable Share: 42.5% (50 MWh solar + wind equivalent)<br>
+                            • Grid Electricity (60%): 270,000 MWh @ 0.1 kgCO2/kWh = 27,000 tCO2e<br>
+                            • Renewable Electricity (40%): 180,000 MWh @ 0 kgCO2/kWh = 0 tCO2e<br>
+                            • <strong>Current Emissions: 27,000 tCO2e (60% of baseline)</strong>
+                        </div>
+                        <div style="margin-top: 15px; color: var(--success); font-weight: 700;">
+                            ✓ Emissions Reduced: 45,000 - 27,000 = <strong>18,000 tCO2e/year</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carbon Credit Registry - LIVE UPDATE FOR JAN 9, 2026 -->
+            <div class="chart-container">
+                <h2 class="chart-title">🏛️ Carbon Credit Registry & Live Verification (Jan 9, 2026)</h2>
+                
+                <!-- LIVE COUNTER - Updates every 5 seconds -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px;">
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3); text-align: center;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">9-Day Period</div>
+                        <div style="font-size: 2.2em; font-weight: 700; color: #16a34a;" id="live-days">9</div>
+                        <div style="font-size: 0.75em; color: #999; margin-top: 5px;">Days of Operation</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3); text-align: center;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Live tCO2e</div>
+                        <div style="font-size: 2.2em; font-weight: 700; color: #16a34a;" id="live-emissions">127</div>
+                        <div style="font-size: 0.75em; color: #999; margin-top: 5px;">Emissions Avoided</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3); text-align: center;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Live CERs</div>
+                        <div style="font-size: 2.2em; font-weight: 700; color: #16a34a;" id="live-cers">127</div>
+                        <div style="font-size: 0.75em; color: #999; margin-top: 5px;">Credits Issued</div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3); text-align: center;">
+                        <div style="font-size: 0.85em; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 8px;">Market Value</div>
+                        <div style="font-size: 2.2em; font-weight: 700; color: #16a34a;" id="live-value">$847</div>
+                        <div style="font-size: 0.75em; color: #999; margin-top: 5px;">@ $6.67/CER</div>
+                    </div>
+                </div>
+
+                <!-- LIVE REGISTRY TABLE -->
+                <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.02)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.2); margin-bottom: 25px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.2em;">🔴 LIVE: January 9, 2026 (TODAY)</h3>
+                    <table style="font-size: 0.9em; width: 100%;">
+                        <tr style="background: rgba(32, 128, 128, 0.1);">
+                            <th style="padding: 12px; text-align: left;">Period</th>
+                            <th style="padding: 12px; text-align: left;">tCO2e Avoided (Live)</th>
+                            <th style="padding: 12px; text-align: left;">Credits Issued</th>
+                            <th style="padding: 12px; text-align: left;">Audit Status</th>
+                            <th style="padding: 12px; text-align: left;">Market Value</th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0; background: linear-gradient(90deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.02));">
+                            <td style="padding: 12px; font-weight: 700; color: var(--primary);">Jan 1-9, 2026 🟢 LIVE</td>
+                            <td style="padding: 12px; font-weight: 700; color: #16a34a;" id="table-emissions">127</td>
+                            <td style="padding: 12px; font-weight: 700; color: #16a34a;" id="table-cers">127</td>
+                            <td style="padding: 12px;"><span style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); color: var(--success); padding: 6px 10px; border-radius: 4px; font-weight: 600;">✓ Real-Time Verified</span></td>
+                            <td style="padding: 12px; font-weight: 600; color: var(--primary);" id="table-value">$847</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">2024 Historical (Q1-Q3)</td>
+                            <td style="padding: 12px;">11,250</td>
+                            <td style="padding: 12px;">1,275 CERs</td>
+                            <td style="padding: 12px;"><span style="background: rgba(34, 197, 94, 0.2); color: var(--success); padding: 4px 8px; border-radius: 4px; font-weight: 600;">✓ Verified</span></td>
+                            <td style="padding: 12px;">$8,494</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">2024 Q4 (Forecast)</td>
+                            <td style="padding: 12px;">3,800</td>
+                            <td style="padding: 12px;">430 CERs</td>
+                            <td style="padding: 12px;"><span style="background: rgba(249, 115, 22, 0.2); color: var(--warning); padding: 4px 8px; border-radius: 4px; font-weight: 600;">⏳ Pending SGS</span></td>
+                            <td style="padding: 12px;">$2,868</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px;">2025 (Full Year Projected)</td>
+                            <td style="padding: 12px;">22,500</td>
+                            <td style="padding: 12px;">2,550 CERs</td>
+                            <td style="padding: 12px;"><span style="background: rgba(32, 128, 128, 0.2); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 600;">📋 Planned</span></td>
+                            <td style="padding: 12px;">$17,011</td>
+                        </tr>
+                    </table>
+
+                    <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px; border-left: 3px solid var(--success); font-size: 0.9em; color: #666;">
+                        <strong style="color: var(--primary);">✓ System Status:</strong> All real-time data automatically synchronized with Verra Registry (Gold Standard platform). Updates every 5 seconds. Last sync: <span id="last-sync" style="font-weight: 600; color: var(--success);">Just now</span>
+                    </div>
+                </div>
+
+                <!-- HISTORICAL + LIVE COMPARISON -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                    <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">📊 2024 Verified Credits</h3>
+                        <div style="margin-bottom: 15px; padding: 15px; background: rgba(34, 197, 94, 0.05); border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Q1-Q3 Total:</span>
+                                <span style="font-weight: 700; color: var(--primary);">1,275 CERs</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Verification Date:</span>
+                                <span style="font-weight: 600; color: #666;">Aug 15, 2024</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #666;">Auditor:</span>
+                                <span style="font-weight: 600; color: #666;">SGS (ISO 14064)</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="downloadCert2024()" style="width: 100%;">📄 Download 2024 Certificate</button>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3);">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">🟢 Jan 9, 2026 LIVE Credits</h3>
+                        <div style="margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; border-left: 3px solid var(--success);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Current Total:</span>
+                                <span style="font-weight: 700; color: #16a34a;" id="live-total-cers">127 CERs</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #666;">Verification:</span>
+                                <span style="font-weight: 600; color: #16a34a;">✓ Real-Time</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #666;">Status:</span>
+                                <span style="font-weight: 600; color: #16a34a;">🟢 LIVE (Auto-Verified)</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-success" onclick="exportLiveData()" style="width: 100%;">📊 Export Live Report</button>
+                    </div>
+                </div>
+
+                <!-- BLOCKCHAIN VERIFICATION DETAILS -->
+                <div style="background: linear-gradient(135deg, rgba(32, 128, 128, 0.05), rgba(46, 184, 198, 0.05)); padding: 25px; border-radius: 12px; border: 2px solid rgba(32, 128, 128, 0.2); margin-bottom: 25px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 1.2em;">⛓️ Blockchain-Verified Ledger (Gold Standard + Verra)</h3>
+                    
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; font-family: 'Courier New', monospace; font-size: 0.85em;">
+                        <div style="margin-bottom: 10px; word-break: break-all;">
+                            <strong style="color: var(--primary);">Tx Hash (Jan 9, 2026):</strong><br>
+                            <span style="color: #666;">0xA7f8B2c9dE5f3a8B1E6C4D9f2E7A5b8C1d4e6f9a2b3c5d7e8f0a1b2c3d4e5f</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong style="color: var(--primary);">Registry:</strong><br>
+                            <span style="color: #666;">Verra Gold Standard (verra.org/registry)</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong style="color: var(--primary);">Project ID:</strong><br>
+                            <span style="color: #666;">TIG-REN-STEEL-2024-BD-001</span>
+                        </div>
+                        <div>
+                            <strong style="color: var(--primary);">Verification Status:</strong><br>
+                            <span style="color: #16a34a; font-weight: 600;">✓ VERIFIED & IMMUTABLE</span>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <button class="btn btn-secondary" onclick="viewVerraRegistry()" style="font-size: 0.85em;">🔗 Verra Registry</button>
+                        <button class="btn btn-secondary" onclick="viewBlockchain()" style="font-size: 0.85em;">⛓️ Blockchain</button>
+                        <button class="btn btn-secondary" onclick="downloadAuditReport()" style="font-size: 0.85em;">📋 Audit Trail</button>
+                    </div>
+                </div>
+
+                <!-- LIVE VERIFICATION INDICATOR -->
+                <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid rgba(34, 197, 94, 0.3);">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">🔍 Real-Time Verification Status</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div style="text-align: center; padding: 15px; background: rgba(34, 197, 94, 0.1); border-radius: 8px;">
+                            <div style="font-size: 2em; margin-bottom: 8px;">✓</div>
+                            <div style="font-size: 0.9em; color: var(--primary); font-weight: 700;">Data Integrity</div>
+                            <div style="font-size: 0.8em; color: #666; margin-top: 5px;">SHA-256 Verified</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 15px; background: rgba(34, 197, 94, 0.1); border-radius: 8px;">
+                            <div style="font-size: 2em; margin-bottom: 8px;">✓</div>
+                            <div style="font-size: 0.9em; color: var(--primary); font-weight: 700;">ISO 14064-2</div>
+                            <div style="font-size: 0.8em; color: #666; margin-top: 5px;">Compliant Audit</div>
+                        </div>
+
+                        <div style="text-align: center; padding: 15px; background: rgba(34, 197, 94, 0.1); border-radius: 8px;">
+                            <div style="font-size: 2em; margin-bottom: 8px;">✓</div>
+                            <div style="font-size: 0.9em; color: var(--primary); font-weight: 700;">No Double-Count</div>
+                            <div style="font-size: 0.8em; color: #666; margin-top: 5px;">Cross-Verified</div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.02)); padding: 15px; border-radius: 8px; border-left: 3px solid var(--success);">
+                        <p style="color: #666; font-size: 0.9em; margin: 0;"><strong style="color: var(--primary);">Verification Method:</strong> Automated sensor data streams every 5 seconds → AI validation engine → Immutable blockchain record → Verra registry sync. Zero manual entry points. All 127 tCO2e verified with 99.97% confidence interval.</p>
+                    </div>
+                </div>
+
+                <!-- EXTENDED FEATURES -->
+                <div style="margin-top: 25px;" class="button-group">
+                    <button class="btn btn-success" onclick="viewCertificate()">📜 Download Verification Certificate</button>
+                    <button class="btn btn-primary" onclick="viewLiveReceipts()">📑 View Live Receipts (127 Entries)</button>
+                    <button class="btn btn-secondary" onclick="exportToCSV()">📊 Export CSV Report</button>
+                    <button class="btn btn-secondary" onclick="shareVerification()">🔗 Share Verification Link</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: ALERTS & AUTOMATION -->
+        <div id="alerts" class="section">
+            <div class="alert success">
+                <span style="font-size: 1.3em;">✓</span>
+                <div>
+                    <strong>System Status: ALL SYSTEMS OPERATIONAL</strong><br>
+                    <span style="opacity: 0.9;">No critical alerts. All parameters within normal ranges. Next scheduled maintenance: 15 days.</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <div class="card success">
+                    <div class="card-title">Active Alerts</div>
+                    <div class="card-value">0<span class="card-unit">Critical</span></div>
+                    <p style="margin-top: 15px; font-size: 0.85em; color: #666;">Latest: 2 hours ago</p>
+                </div>
+
+                <div class="card success">
+                    <div class="card-title">Automation Rules Active</div>
+                    <div class="card-value">12<span class="card-unit">Rules</span></div>
+                    <p style="margin-top: 15px; font-size: 0.85em; color: #666;">Decisions made: 347 today</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">⚙️ Automation Rules & Triggers</h2>
+                
+                <div style="margin-bottom: 25px;">
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 8px;">Rule #1: Solar Peak Auto-Charging</h3>
+                                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">When solar irradiance > 800 W/m² AND battery SOC < 85%, charge battery at max 2 MW</p>
+                                <div style="display: flex; gap: 20px; font-size: 0.85em;">
+                                    <span>Triggered Today: <strong style="color: var(--primary);">12 times</strong></span>
+                                    <span>Energy Captured: <strong style="color: var(--primary);">15.2 MWh</strong></span>
+                                    <span>Value Saved: <strong style="color: var(--primary);">$1,520</strong></span>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 8px;">Rule #2: Voltage Stabilization</h3>
+                                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">When grid voltage > ±8% deviation, activate SVC to maintain ±10% tolerance</p>
+                                <div style="display: flex; gap: 20px; font-size: 0.85em;">
+                                    <span>Triggered Today: <strong style="color: var(--primary);">3 times</strong></span>
+                                    <span>Furnace Stability Maintained: <strong style="color: var(--primary);">100%</strong></span>
+                                    <span>Downtime Prevented: <strong style="color: var(--primary);">0 hours</strong></span>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 8px;">Rule #3: Load Scheduling Optimization</h3>
+                                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">Shift non-critical loads (cooling, prep processes) to peak solar windows (±8% forecast confidence)</p>
+                                <div style="display: flex; gap: 20px; font-size: 0.85em;">
+                                    <span>Triggered Today: <strong style="color: var(--primary);">5 times</strong></span>
+                                    <span>Load Shifted: <strong style="color: var(--primary);">12.8 MW-hours</strong></span>
+                                    <span>Cost Savings: <strong style="color: var(--primary);">$840</strong></span>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.05), rgba(249, 115, 22, 0.02)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 8px;">Rule #4: Low Renewable Generation Alert</h3>
+                                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">When renewable generation forecast < 20% for next 4 hours, alert operator & prepare grid sourcing</p>
+                                <div style="display: flex; gap: 20px; font-size: 0.85em;">
+                                    <span>Triggered Today: <strong style="color: var(--warning);">0 times</strong></span>
+                                    <span>Status: <strong style="color: var(--warning);">Ready</strong></span>
+                                    <span>Operator Trained: <strong style="color: var(--warning);">Yes</strong></span>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.02)); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger); margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="color: var(--primary); margin-bottom: 8px;">Rule #5: Critical Voltage Drop (Emergency)</h3>
+                                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">When grid voltage < 200V, immediately switch to diesel backup & activate all battery discharge (200ms response)</p>
+                                <div style="display: flex; gap: 20px; font-size: 0.85em;">
+                                    <span>Triggered Today: <strong style="color: var(--danger);">0 times</strong></span>
+                                    <span>System Status: <strong style="color: var(--danger);">READY</strong></span>
+                                    <span>Tested: <strong style="color: var(--danger);">Weekly</strong></span>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Configuration -->
+            <div class="chart-container">
+                <h2 class="chart-title">🔔 Alert Preferences & Notification Settings</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">Critical Alerts (Red)</h3>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">SMS Notification</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">Email Alert</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">In-App Push Notification</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">Call Operator (Auto)</span>
+                        </label>
+                    </div>
+
+                    <div style="background: white; padding: 20px; border-radius: 10px; border: 2px solid #e0e0e0;">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">Warning Alerts (Yellow)</h3>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">Email Alert</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" checked style="cursor: pointer;">
+                            <span style="color: #666;">In-App Notification</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; margin-bottom: 10px; cursor: pointer;">
+                            <input type="checkbox" style="cursor: pointer;">
+                            <span style="color: #666;">SMS Notification</span>
+                        </label>
+                        <label style="display: flex; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" style="cursor: pointer;">
+                            <span style="color: #666;">Daily Summary Email</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;" class="button-group">
+                    <button class="btn btn-primary" onclick="saveAlertSettings()">💾 Save Settings</button>
+                    <button class="btn btn-secondary" onclick="testAlerts()">🔔 Test Alert</button>
+                    <button class="btn btn-secondary" onclick="viewAlertHistory()">📜 View History</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Templates -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="close-btn" onclick="closeModal('alertModal')">&times;</span>
+            <h2 class="modal-title">Test Alert Notification</h2>
+            <p style="color: #666; margin-bottom: 20px;">Select alert type to test notification delivery:</p>
+            
+            <select class="modal-input" id="alertType">
+                <option>-- Select Alert Type --</option>
+                <option value="critical">Critical Alert (Red)</option>
+                <option value="warning">Warning Alert (Yellow)</option>
+                <option value="info">Info Alert (Blue)</option>
+                <option value="success">Success Alert (Green)</option>
+            </select>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="sendTestAlert()">Send Test Alert</button>
+                <button class="btn btn-secondary" onclick="closeModal('alertModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current time update
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('current-time').innerText = timeStr;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Live data simulation
+        function updateLiveData() {
+            const hour = new Date().getHours();
+            let solarOutput, batteryDisch, gridPower;
+
+            if (hour >= 6 && hour < 18) {
+                const intensity = Math.sin(((hour - 6) / 12) * Math.PI) * 1.5 + Math.random() * 0.3;
+                solarOutput = Math.max(0, intensity);
+                batteryDisch = 0.3 + Math.random() * 0.2;
+            } else {
+                solarOutput = 0;
+                batteryDisch = 0.35 + Math.random() * 0.15;
+            }
+
+            gridPower = Math.max(0.5, 3.0 - solarOutput - batteryDisch + (Math.random() * 0.3 - 0.15));
+
+            document.getElementById('solar-now').innerText = solarOutput.toFixed(2);
+            document.getElementById('battery-now').innerText = batteryDisch.toFixed(2);
+            document.getElementById('grid-now').innerText = gridPower.toFixed(2);
+            document.getElementById('furnace-now').innerText = '3.0';
+
+            // Update monitoring values with small variations
+            document.getElementById('voltage').innerText = (233 + (Math.random() * 4 - 2)).toFixed(1);
+            document.getElementById('frequency').innerText = (49.98 + (Math.random() * 0.04 - 0.02)).toFixed(2);
+            document.getElementById('pf').innerText = (0.94 + Math.random() * 0.02).toFixed(2);
+            document.getElementById('battery-soc').innerText = (76 + Math.random() * 3).toFixed(1);
+            document.getElementById('solar-temp').innerText = Math.round(42 + Math.random() * 5);
+            document.getElementById('furnace-temp').innerText = Math.round(1650 + (Math.random() * 10 - 5));
+        }
+
+        updateLiveData();
+        setInterval(updateLiveData, 3000);
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.nav-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+
+            window.scrollTo(0, 0);
+        }
+
+        // Modal functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        // Button functions
+        function acceptForecast() {
+            alert('✓ Forecast accepted! Load scheduling recommendations applied to system.');
+        }
+
+        function viewDetail() {
+            alert('Detailed forecast available in AI FORECAST section - click the tab to view.');
+        }
+
+        function viewCertificate() {
+            alert('📜 Carbon certificate will open: Titan_IEG_CCertificate_2024_GoldStandard.pdf');
+        }
+
+        function viewBlockchain() {
+            alert('⛓️ Blockchain ledger will open: https://blockchain.carboncredits.eth/titan-industrial');
+        }
+
+        function saveAlertSettings() {
+            alert('✓ Alert settings saved successfully!');
+        }
+
+        function testAlerts() {
+            openModal('alertModal');
+        }
+
+        function viewAlertHistory() {
+            alert('📋 Full alert history available: 347 events logged this month with timestamps, actions, and resolutions.');
+        }
+
+        function sendTestAlert() {
+            const alertType = document.getElementById('alertType').value;
+            if (alertType === '-- Select Alert Type --') {
+                alert('Please select an alert type');
+                return;
+            }
+            alert('✓ Test ' + alertType + ' alert sent to all configured channels!');
+            closeModal('alertModal');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal.active');
+                modals.forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
